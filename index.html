@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bean Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bean Log">
+<meta name="theme-color" content="#2b1810">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE everyday, a barista's notebook
+   IDEA a roaster's bag label + a café dial-in card
+   PICTURE the bean list itself; per bean a time×yield dial-in chart
+   COLOUR espresso header band, white/dark-roast ground, crema support, coffee-cherry accent
+   TYPE system SF Pro, native iPhone feel
+   LAYOUT single column; sticky header, cards, full-screen sheets */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d09);--card:light-dark(#f6f1ec,#221711);--ink:light-dark(#2b1810,#f4ebe3);--mute:light-dark(#7a6558,#b19d8f);--line:light-dark(#e6dbd2,#3a2a20);--band:#2b1810;--crema:#c8925a;--cherry:#d42a3c;--ok:light-dark(#8a5a2b,#e0ac72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--band);color:#f6ece2;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+header h1{font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:0;flex:1;font-weight:750}
+.hbtn{background:none;border:0;color:#f6ece2;min-width:44px;height:44px;border-radius:12px;font-size:16px;cursor:pointer;padding:0 10px}
+.hbtn:active{background:#ffffff22}
+main{padding:14px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:720px;margin:0 auto}
+.seg{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;white-space:nowrap;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bean{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:16px;margin:0 0 12px;cursor:pointer;position:relative}
+.bean h2{font-size:20px;line-height:1.15;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bg);white-space:nowrap}
+.chip.peak{background:var(--cherry);color:#fff}
+.chip.rest{background:var(--crema);color:#2b1810}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.meter i{display:block;height:100%;background:var(--crema);border-radius:9px}
+.recipe{font-variant-numeric:tabular-nums;font-weight:600;margin-top:8px}
+.recipe small{font-weight:400;color:var(--mute)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;background:var(--cherry);color:#fff;border:0;border-radius:999px;height:58px;padding:0 24px;font-size:17px;font-weight:650;box-shadow:0 6px 18px #0004;cursor:pointer}
+.fab:active{transform:scale(.97)}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin:0 0 14px}
+.panel h3{font-size:16px;margin:0 0 8px}
+.big{font-size:clamp(26px,8vw,34px);font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.hint{border-left:3px solid var(--cherry);padding:4px 0 4px 12px;margin-top:10px}
+.fig{position:relative;height:220px;margin:4px 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-size:12px;fill:var(--mute)}
+.shot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.shot:first-child{border-top:0}
+.shot .n{font-variant-numeric:tabular-nums;font-weight:600}
+.taste{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.stars{color:var(--crema);white-space:nowrap}
+dl.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0}
+dl.facts dt{font-size:13px;color:var(--mute)}dl.facts dd{margin:0;font-weight:600}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.sheet.open{display:block;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet.open{animation:none}}
+.sheet header{position:sticky}
+.sheet header h1{font-size:20px;text-align:center}
+form{padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:720px;margin:0 auto}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+input,select,textarea{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--cherry);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.step{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px}
+.step button{border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:22px;cursor:pointer}
+.step input{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.ratio{margin-top:12px;font-size:15px;color:var(--mute)}
+.ratio b{color:var(--ink);font-size:20px}
+.timer{display:flex;gap:10px;align-items:center;margin-top:16px;background:var(--card);border-radius:16px;padding:12px}
+.timer .clock{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;flex:1;letter-spacing:-.02em}
+.tbtn{height:52px;border:0;border-radius:14px;padding:0 18px;font-size:17px;font-weight:650;cursor:pointer;background:var(--ink);color:var(--bg)}
+.tbtn.run{background:var(--cherry);color:#fff}
+.tb2{background:var(--line);color:var(--ink)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--cherry);min-height:44px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.rate{display:flex;gap:4px}
+.rate button{flex:1;height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:20px;color:var(--mute);cursor:pointer}
+.rate button.on{color:var(--crema);border-color:var(--crema)}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:16px}
+.check input{width:24px;min-height:24px;height:24px;accent-color:var(--cherry)}
+.save{width:100%;height:54px;margin-top:22px;border:0;border-radius:14px;background:var(--cherry);color:#fff;font-size:17px;font-weight:650;cursor:pointer}
+.danger{width:100%;height:50px;margin-top:12px;border:1px solid var(--cherry);border-radius:14px;background:none;color:var(--cherry);font-size:16px;cursor:pointer}
+.plain{width:100%;height:50px;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:var(--crema);font-weight:700;min-height:36px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header id="top"><h1 id="title">Beans</h1><button class="hbtn" id="addBean" aria-label="Add bean">＋ Bean</button><button class="hbtn" id="openSet" aria-label="Settings">⚙︎</button></header>
+<main id="main"></main>
+<button class="fab" id="fab">Log a shot</button>
+
+<div class="sheet" id="beanSheet" role="dialog" aria-modal="true">
+<header><button class="hbtn" type="button" data-close>Cancel</button><h1 id="beanSheetT">New bean</h1><span style="width:64px"></span></header>
+<form id="beanForm">
+<label for="b_name">Coffee name</label><input id="b_name" required placeholder="e.g. Guji Hambela">
+<div class="grid2"><div><label for="b_roaster">Roaster</label><input id="b_roaster"></div><div><label for="b_origin">Origin</label><input id="b_origin"></div></div>
+<div class="grid2"><div><label for="b_process">Process</label><select id="b_process"><option>Washed</option><option>Natural</option><option>Honey</option><option>Anaerobic</option><option>Wet-hulled</option><option>Other</option></select></div>
+<div><label for="b_roast">Roast</label><select id="b_roast"><option>Light</option><option>Medium-light</option><option>Medium</option><option>Medium-dark</option><option>Dark</option></select></div></div>
+<div class="grid2"><div><label for="b_date">Roast date</label><input id="b_date" type="date"></div><div><label for="b_weight">Bag size (g)</label><input id="b_weight" type="number" inputmode="decimal" min="0" value="250"></div></div>
+<div class="grid2"><div><label for="b_left">Left in bag (g)</label><input id="b_left" type="number" inputmode="decimal" min="0"></div><div><label for="b_price">Price</label><input id="b_price" inputmode="decimal" placeholder="optional"></div></div>
+<label for="b_notes">Tasting notes on the bag</label><input id="b_notes" placeholder="jasmine, peach, bergamot">
+<label for="b_mine">My notes</label><textarea id="b_mine"></textarea>
+<label class="check"><input type="checkbox" id="b_arch"> Finished / archived</label>
+<button class="save">Save bean</button>
+<button class="danger" type="button" id="delBean">Delete bean and its shots</button>
+</form>
+</div>
+
+<div class="sheet" id="shotSheet" role="dialog" aria-modal="true">
+<header><button class="hbtn" type="button" data-close>Cancel</button><h1 id="shotSheetT">Log shot</h1><span style="width:64px"></span></header>
+<form id="shotForm">
+<label for="s_bean">Bean</label><select id="s_bean"></select>
+<div class="grid2"><div><label for="s_method">Method</label><select id="s_method"></select></div><div><label for="s_date">Date</label><input id="s_date" type="date"></div></div>
+<div class="timer"><div class="clock" id="clock">0.0s</div><button type="button" class="tbtn" id="tGo">Start</button><button type="button" class="tbtn tb2" id="tReset">Reset</button></div>
+<div class="grid2"><div><label for="s_dose">Dose in (g)</label><div class="step"><button type="button" data-step="s_dose" data-d="-0.1">−</button><input id="s_dose" type="number" step="0.1" inputmode="decimal"><button type="button" data-step="s_dose" data-d="0.1">+</button></div></div>
+<div><label for="s_yield">Yield out (g)</label><div class="step"><button type="button" data-step="s_yield" data-d="-1">−</button><input id="s_yield" type="number" step="0.1" inputmode="decimal"><button type="button" data-step="s_yield" data-d="1">+</button></div></div></div>
+<div class="grid2"><div><label for="s_time">Time (s)</label><div class="step"><button type="button" data-step="s_time" data-d="-1">−</button><input id="s_time" type="number" step="1" inputmode="decimal"><button type="button" data-step="s_time" data-d="1">+</button></div></div>
+<div><label for="s_grind">Grind setting</label><div class="step"><button type="button" data-step="s_grind" data-d="-0.5">−</button><input id="s_grind" inputmode="decimal"><button type="button" data-step="s_grind" data-d="0.5">+</button></div></div></div>
+<div class="ratio">Ratio <b id="ratio">–</b></div>
+<div class="grid2"><div><label for="s_temp">Water temp (°C)</label><input id="s_temp" type="number" inputmode="decimal"></div><div><label for="s_drink">Drink</label><input id="s_drink" placeholder="e.g. oat cappuccino"></div></div>
+<label for="s_taste">How did it taste?</label><input type="range" id="s_taste" min="-2" max="2" step="1" value="0">
+<div class="scale"><span>Sour</span><span>Bit sour</span><span>Balanced</span><span>Bit bitter</span><span>Bitter</span></div>
+<label>Rating</label><div class="rate" id="rate"></div>
+<label for="s_notes">Notes</label><textarea id="s_notes" placeholder="sweet, juicy, a little thin…"></textarea>
+<label class="check"><input type="checkbox" id="s_best"> This is my dialed-in recipe</label>
+<button class="save">Save shot</button>
+<button class="danger" type="button" id="delShot">Delete shot</button>
+</form>
+</div>
+
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true">
+<header><button class="hbtn" type="button" data-close>Done</button><h1>Settings</h1><span style="width:64px"></span></header>
+<form id="setForm">
+<label for="g_grinder">My grinder</label><input id="g_grinder" placeholder="e.g. Niche Zero">
+<label for="g_methods">Brew methods (comma separated)</label><input id="g_methods">
+<label for="g_def">Default dose (g)</label><input id="g_def" type="number" step="0.1" inputmode="decimal">
+<button class="save">Save settings</button>
+<label>Backup</label>
+<p class="note">Everything lives on this phone. Export a backup now and then so nothing is lost if Safari clears storage.</p>
+<button class="plain" type="button" id="exp">Export backup</button>
+<button class="plain" type="button" id="impB">Import backup</button>
+<input type="file" id="imp" accept="application/json,.json" hidden>
+<button class="danger" type="button" id="clearSample">Remove sample beans</button>
+<p class="note" id="ver"></p>
+</form>
+</div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+
+<script>
+{
+const KEY='beanlog.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const daysAgo=n=>{const d=new Date(Date.now()-n*864e5);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const r1=n=>Math.round(n*10)/10;
+const TASTE=['Sour','Bit sour','Balanced','Bit bitter','Bitter'];
+const TCOL=['#e9b824','#d9a25a','#8a5a2b','#b4472f','#6b1f1f'];
+
+function sample(){
+  const a=uid(),b=uid(),c=uid();
+  const S=(beanId,d,dose,y,t,g,taste,rating,notes,best)=>({id:uid(),beanId,date:daysAgo(d),method:'Espresso',dose,yield:y,time:t,grind:String(g),temp:94,drink:'',taste,rating,notes,best:!!best,sample:true});
+  return {beans:[
+    {id:a,name:'Guji Hambela',roaster:'Sample Roasters',origin:'Ethiopia',process:'Natural',roast:'Light',roastDate:daysAgo(16),weight:250,left:142,price:'',tasting:'blueberry, jasmine, cocoa nib',mine:'Loves a longer ratio.',archived:false,sample:true,created:Date.now()-5e8},
+    {id:b,name:'Yirgacheffe Kochere',roaster:'Sample Roasters',origin:'Ethiopia',process:'Washed',roast:'Light',roastDate:daysAgo(4),weight:250,left:232,price:'',tasting:'bergamot, peach, honey',mine:'',archived:false,sample:true,created:Date.now()-2e8},
+    {id:c,name:'Huila Pink Bourbon',roaster:'Sample Roasters',origin:'Colombia',process:'Washed',roast:'Medium-light',roastDate:daysAgo(41),weight:250,left:38,price:'',tasting:'red grape, panela',mine:'',archived:false,sample:true,created:Date.now()-9e8}],
+  shots:[S(a,9,18,36,22,12,-2,2,'Sour and thin, ran fast'),S(a,8,18,38,26,11,-1,3,'Better, still bright'),S(a,6,18,40,29,10.5,0,5,'Juicy, blueberry, great in oat cappuccino',1),S(a,3,18,40,32,10,1,4,'Slightly dry finish'),
+    S(b,1,18,40,24,11,-1,3,'Needs rest'),S(c,20,18,38,30,13,0,4,'Chocolatey, easy',1),S(c,2,18,38,34,13,1,3,'Aging, going a bit flat')],
+  settings:{grinder:'',methods:'Espresso, V60, AeroPress, Moka pot, French press',dose:18}};
+}
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.beans)st=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Could not save on this device',false)}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+let view={name:'list',filter:'active',bean:null};
+const shotsOf=id=>st.shots.filter(s=>s.beanId===id).sort((x,y)=>(x.date+x.id)<(y.date+y.id)?-1:1);
+const bestOf=id=>{const s=shotsOf(id);return s.filter(x=>x.best).pop()||s.slice().sort((x,y)=>(y.rating||0)-(x.rating||0))[0]||null};
+const age=b=>b.roastDate?Math.floor((Date.parse(today())-Date.parse(b.roastDate))/864e5):null;
+function rest(b){const d=age(b);if(d==null)return['','No roast date'];
+  const light=/Light/.test(b.roast);const p0=light?10:5,p1=light?40:28;
+  if(d<p0)return['rest',`Resting · day ${d}`];if(d<=p1)return['peak',`Peak · day ${d}`];if(d<=p1+25)return['',`Fading · day ${d}`];return['',`Stale · day ${d}`]}
+const ratio=s=>s&&s.dose&&s.yield?'1:'+r1(s.yield/s.dose):'–';
+const recipe=s=>s?`${s.dose??'–'}g → ${s.yield??'–'}g · ${s.time??'–'}s · grind ${esc(s.grind||'–')}`:'';
+const stars=n=>'★'.repeat(n||0)+'☆'.repeat(5-(n||0));
+function advice(s){if(!s)return'';const espresso=/espresso/i.test(s.method);const t=s.taste;
+  if(t<=-1)return espresso?(t===-2?'Very sour: grind a good step finer, or push the yield longer.':'A touch sour: go slightly finer or add 2–4g of yield.'):'Under-extracted: grind finer or brew hotter.';
+  if(t>=1)return espresso?(t===2?'Bitter: grind coarser, or cut the shot shorter.':'A touch bitter: go slightly coarser or pull 2–3g less.'):'Over-extracted: grind coarser or brew a little cooler.';
+  return (s.rating||0)>=4?'Balanced and rated well: lock this in as your recipe.':'Balanced but not loving it: try a different ratio for more sweetness or body.'}
+
+function render(){
+  const m=$('main');window.scrollTo(0,0);
+  if(view.name==='list'){
+    $('title').textContent='Beans';$('addBean').textContent='＋ Bean';$('addBean').onclick=()=>openBean();
+    const list=st.beans.filter(b=>view.filter==='all'||(view.filter==='active'?!b.archived:b.archived)).sort((a,b)=>(b.created||0)-(a.created||0));
+    const total=st.beans.filter(b=>!b.archived).reduce((n,b)=>n+(+b.left||0),0);
+    m.innerHTML=`<div class="seg">${['active','archived','all'].map(f=>`<button data-f="${f}" aria-pressed="${view.filter===f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>
+    ${view.filter==='active'&&list.length?`<p class="sub" style="margin:0 0 12px">${list.length} open bag${list.length>1?'s':''} · ${Math.round(total)}g on the shelf</p>`:''}
+    ${list.map(b=>{const[c,l]=rest(b);const best=bestOf(b.id);const pct=b.weight?Math.max(0,Math.min(100,(b.left/b.weight)*100)):0;const n=shotsOf(b.id).length;
+      return `<button class="bean" data-b="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="sub">${esc([b.roaster,b.origin,b.process].filter(Boolean).join(' · '))}</div>
+      <div class="row" style="margin-top:8px"><span class="chip ${c}">${l}</span><span class="chip">${esc(b.roast)}</span>${n?`<span class="chip">${n} shot${n>1?'s':''}</span>`:''}</div>
+      <div class="meter"><i style="width:${pct}%"></i></div><div class="sub">${Math.round(+b.left||0)}g of ${esc(b.weight)}g left${b.left&&best&&best.dose?` · about ${Math.floor(b.left/best.dose)} doses`:''}</div>
+      ${best?`<div class="recipe">${best.best?'Dialed':'Best so far'}: ${recipe(best)} <small>${ratio(best)}</small></div>`:'<div class="sub" style="margin-top:8px">Not dialed in yet</div>'}</button>`}).join('')||`<div class="empty">${view.filter==='active'?'No open bags. Tap ＋ Bean to add your first coffee.':'Nothing here yet.'}</div>`}
+    ${st.beans.some(b=>b.sample)?'<p class="note">Sample beans are shown to get you started. Remove them in Settings.</p>':''}`;
+    m.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{view.filter=x.dataset.f;render()});
+    m.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{view={...view,name:'bean',bean:x.dataset.b};render()});
+    $('fab').onclick=()=>openShot(null,list[0]&&list[0].id);
+  } else {
+    const b=st.beans.find(x=>x.id===view.bean);if(!b){view.name='list';return render()}
+    $('title').textContent='‹ Beans';$('title').onclick=()=>{view.name='list';render()};
+    $('addBean').textContent='Edit';$('addBean').onclick=()=>openBean(b);
+    const sh=shotsOf(b.id),best=bestOf(b.id),last=sh[sh.length-1],[c,l]=rest(b);
+    m.innerHTML=`<h2 style="font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 4px">${esc(b.name)}</h2>
+    <div class="sub">${esc([b.roaster,b.origin,b.process,b.roast].filter(Boolean).join(' · '))}</div>
+    <div class="row" style="margin:10px 0 14px"><span class="chip ${c}" style="background:${c?'':'var(--card)'}">${l}</span>${b.tasting?`<span class="sub">${esc(b.tasting)}</span>`:''}</div>
+    <div class="panel"><h3>${best&&best.best?'Dialed-in recipe':'Best so far'}</h3>${best?`<div class="big">${best.dose}g → ${best.yield}g</div><div class="recipe">${best.time}s · grind ${esc(best.grind||'–')} · ${ratio(best)}${best.temp?` · ${best.temp}°C`:''} <small>${esc(best.method)}</small></div>`:'<div class="sub">Log your first shot to start dialing in.</div>'}
+    ${last?`<div class="hint"><b>Next shot:</b> ${esc(advice(last))}</div>`:''}</div>
+    ${sh.length>1?`<div class="panel"><h3>Dial-in map</h3><div class="sub">Each dot is a shot: time across, yield up. Colour shows taste, ring marks your recipe.</div><div class="fig"><svg id="chart" role="img" aria-label="Shots by time and yield"></svg></div>
+    <div class="row" style="font-size:13px">${TASTE.map((t,i)=>`<span><span class="taste" style="background:${TCOL[i]}"></span>${t}</span>`).join('')}</div></div>`:''}
+    <div class="panel"><h3>Shots</h3>${sh.slice().reverse().map(s=>`<div class="shot" data-s="${esc(s.id)}"><div><div class="n">${s.dose??'–'}g → ${s.yield??'–'}g · ${s.time??'–'}s · grind ${esc(s.grind||'–')}${s.best?' · ✓ recipe':''}</div>
+    <div class="sub"><span class="taste" style="background:${TCOL[(s.taste??0)+2]}"></span>${TASTE[(s.taste??0)+2]} · ${esc(s.method)}${s.drink?' · '+esc(s.drink):''}${s.notes?' · '+esc(s.notes):''}</div></div>
+    <div style="text-align:right"><div class="stars">${stars(s.rating)}</div><div class="sub">${esc(fmtDate(s.date))}</div></div></div>`).join('')||'<div class="sub">No shots yet.</div>'}</div>
+    <div class="panel"><dl class="facts"><div><dt>Left in bag</dt><dd>${Math.round(+b.left||0)}g of ${esc(b.weight)}g</dd></div><div><dt>Roasted</dt><dd>${b.roastDate?esc(fmtDate(b.roastDate)):'–'}</dd></div><div><dt>Shots logged</dt><dd>${sh.length}</dd></div>${b.price?`<div><dt>Price</dt><dd>${esc(b.price)}</dd></div>`:''}</dl>${b.mine?`<p style="margin:12px 0 0">${esc(b.mine)}</p>`:''}</div>`;
+    m.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>openShot(st.shots.find(s=>s.id===x.dataset.s)));
+    $('fab').onclick=()=>openShot(null,b.id);
+    const svg=$('chart');if(svg){chartRO&&chartRO.disconnect();chartRO=new ResizeObserver(()=>drawChart(svg,sh));chartRO.observe(svg)}
+  }
+  if(view.name==='list')$('title').onclick=null;
+}
+let chartRO=null;
+function fmtDate(d){try{return new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return d}}
+function drawChart(svg,sh){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const pts=sh.filter(s=>s.time!=null&&s.yield!=null);if(!pts.length){svg.innerHTML='';return}
+  const L=34,R=12,T=12,B=26;const xs=pts.map(s=>+s.time),ys=pts.map(s=>+s.yield);
+  let x0=Math.floor(Math.min(...xs)-3),x1=Math.ceil(Math.max(...xs)+3),y0=Math.floor(Math.min(...ys)-3),y1=Math.ceil(Math.max(...ys)+3);
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+  const tick=(a,b,n)=>{const s=Math.max(1,Math.round((b-a)/n));const o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(v);return o};
+  const nx=W<520?3:6;let g='';
+  tick(y0,y1,4).forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}g</text>`);
+  tick(x0,x1,nx).forEach(v=>g+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${v}s</text>`);
+  g+=`<polyline fill="none" stroke="var(--mute)" stroke-opacity=".35" stroke-dasharray="3 4" points="${pts.map(s=>X(s.time)+','+Y(s.yield)).join(' ')}"/>`;
+  pts.forEach((s,i)=>{const cx=X(s.time),cy=Y(s.yield);if(s.best)g+=`<circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="var(--cherry)" stroke-width="2.5"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${TCOL[(s.taste??0)+2]}" stroke="var(--card)" stroke-width="2"/><text x="${cx}" y="${cy-15}" text-anchor="middle" style="font-weight:600">${i+1}</text>`});
+  svg.innerHTML=g;
+}
+
+/* sheets */
+let editing=null;
+const open=id=>{$(id).classList.add('open');$(id).scrollTop=0};
+const close=id=>{$(id).classList.remove('open');stopT()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.closest('.sheet').id));
+
+function openBean(b){editing=b||null;$('beanSheetT').textContent=b?'Edit bean':'New bean';
+  const v=b||{name:'',roaster:'',origin:'',process:'Washed',roast:'Light',roastDate:today(),weight:250,left:'',price:'',tasting:'',mine:'',archived:false};
+  $('b_name').value=v.name;$('b_roaster').value=v.roaster;$('b_origin').value=v.origin;$('b_process').value=v.process;$('b_roast').value=v.roast;$('b_date').value=v.roastDate||'';
+  $('b_weight').value=v.weight;$('b_left').value=v.left;$('b_price').value=v.price||'';$('b_notes').value=v.tasting;$('b_mine').value=v.mine;$('b_arch').checked=!!v.archived;
+  $('delBean').style.display=b?'':'none';open('beanSheet')}
+$('beanForm').onsubmit=e=>{e.preventDefault();
+  const w=num($('b_weight').value)??250,left=num($('b_left').value);
+  const v={name:$('b_name').value.trim(),roaster:$('b_roaster').value.trim(),origin:$('b_origin').value.trim(),process:$('b_process').value,roast:$('b_roast').value,roastDate:$('b_date').value,weight:w,left:left??w,price:$('b_price').value.trim(),tasting:$('b_notes').value.trim(),mine:$('b_mine').value.trim(),archived:$('b_arch').checked};
+  if(editing){Object.assign(editing,v);delete editing.sample}else{const b={id:uid(),created:Date.now(),...v};st.beans.push(b);view={...view,name:'bean',bean:b.id}}
+  save();close('beanSheet');render()};
+$('delBean').onclick=()=>{const b=editing;const snap=JSON.stringify(st);st.beans=st.beans.filter(x=>x!==b);st.shots=st.shots.filter(s=>s.beanId!==b.id);save();close('beanSheet');view.name='list';render();toast(`Deleted ${b.name}`,()=>{st=JSON.parse(snap);save();render()})};
+
+let rating=0;
+function setRate(n){rating=n;$('rate').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${i<=n?'on':''}" aria-label="${i} stars">★</button>`).join('');$('rate').querySelectorAll('button').forEach(b=>b.onclick=()=>setRate(+b.dataset.r===rating?0:+b.dataset.r))}
+function updRatio(){const d=num($('s_dose').value),y=num($('s_yield').value);$('ratio').textContent=d&&y?'1:'+r1(y/d):'–'}
+function openShot(s,beanId){
+  const active=st.beans.filter(b=>!b.archived||(s&&b.id===s.beanId)||b.id===beanId);
+  if(!active.length){toast('Add a bean first',false);return openBean()}
+  editing=s||null;$('shotSheetT').textContent=s?'Edit shot':'Log shot';
+  $('s_bean').innerHTML=active.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+  const methods=st.settings.methods.split(',').map(x=>x.trim()).filter(Boolean);
+  const bid=s?s.beanId:(beanId||active[0].id);
+  const prev=shotsOf(bid).slice(-1)[0];
+  const v=s||{method:prev?prev.method:methods[0]||'Espresso',date:today(),dose:prev?prev.dose:st.settings.dose,yield:prev?prev.yield:'',time:'',grind:prev?prev.grind:'',temp:prev?prev.temp:'',drink:prev?prev.drink:'',taste:0,rating:0,notes:'',best:false};
+  if(v.method&&!methods.includes(v.method))methods.push(v.method);
+  $('s_method').innerHTML=methods.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('s_bean').value=bid;$('s_method').value=v.method;$('s_date').value=v.date;$('s_dose').value=v.dose??'';$('s_yield').value=v.yield??'';$('s_time').value=v.time??'';$('s_grind').value=v.grind??'';
+  $('s_temp').value=v.temp??'';$('s_drink').value=v.drink||'';$('s_taste').value=v.taste??0;$('s_notes').value=v.notes||'';$('s_best').checked=!!v.best;setRate(v.rating||0);updRatio();resetT();
+  $('delShot').style.display=s?'':'none';open('shotSheet')}
+$('s_bean').onchange=()=>{if(editing)return;const p=shotsOf($('s_bean').value).slice(-1)[0];if(p){$('s_dose').value=p.dose??'';$('s_yield').value=p.yield??'';$('s_grind').value=p.grind??'';$('s_method').value=p.method}updRatio()};
+['s_dose','s_yield'].forEach(i=>$(i).oninput=updRatio);
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.step),d=+b.dataset.d;const cur=num(el.value)??0;el.value=r1(Math.max(0,cur+d));updRatio()});
+$('shotForm').onsubmit=e=>{e.preventDefault();
+  const v={beanId:$('s_bean').value,method:$('s_method').value,date:$('s_date').value||today(),dose:num($('s_dose').value),yield:num($('s_yield').value),time:num($('s_time').value),grind:$('s_grind').value.trim(),temp:num($('s_temp').value),drink:$('s_drink').value.trim(),taste:+$('s_taste').value,rating,notes:$('s_notes').value.trim(),best:$('s_best').checked};
+  const bean=st.beans.find(b=>b.id===v.beanId);
+  if(v.best)st.shots.forEach(x=>{if(x.beanId===v.beanId)x.best=false});
+  if(editing){const dd=(v.dose||0)-(editing.dose||0);if(bean&&editing.beanId===v.beanId)bean.left=Math.max(0,r1((+bean.left||0)-dd));Object.assign(editing,v)}
+  else{st.shots.push({id:uid(),...v});if(bean&&v.dose)bean.left=Math.max(0,r1((+bean.left||0)-v.dose))}
+  save();close('shotSheet');view={...view,name:'bean',bean:v.beanId};render();toast(bean&&!editing?`Saved · ${Math.round(bean.left)}g left`:'Saved',false)};
+$('delShot').onclick=()=>{const s=editing,snap=JSON.stringify(st);st.shots=st.shots.filter(x=>x!==s);const b=st.beans.find(x=>x.id===s.beanId);if(b&&s.dose)b.left=r1((+b.left||0)+s.dose);save();close('shotSheet');render();toast('Shot deleted',()=>{st=JSON.parse(snap);save();render()})};
+
+/* shot timer */
+let t0=0,tick=null,acc=0;
+const showT=ms=>$('clock').textContent=(ms/1000).toFixed(1)+'s';
+function stopT(){if(tick){clearInterval(tick);tick=null;acc+=Date.now()-t0}$('tGo').textContent=acc?'Resume':'Start';$('tGo').classList.remove('run')}
+function resetT(){if(tick){clearInterval(tick);tick=null}acc=0;showT(0);$('tGo').textContent='Start';$('tGo').classList.remove('run')}
+$('tGo').onclick=()=>{if(tick){stopT();$('s_time').value=Math.round(acc/1000)}else{t0=Date.now();tick=setInterval(()=>showT(acc+Date.now()-t0),100);$('tGo').textContent='Stop';$('tGo').classList.add('run')}};
+$('tReset').onclick=resetT;
+
+/* settings */
+$('openSet').onclick=()=>{$('g_grinder').value=st.settings.grinder||'';$('g_methods').value=st.settings.methods;$('g_def').value=st.settings.dose;$('clearSample').style.display=st.beans.some(b=>b.sample)?'':'none';open('setSheet')};
+$('setForm').onsubmit=e=>{e.preventDefault();st.settings.grinder=$('g_grinder').value.trim();st.settings.methods=$('g_methods').value||'Espresso';st.settings.dose=num($('g_def').value)??18;save();close('setSheet');toast('Settings saved',false)};
+$('clearSample').onclick=()=>{const snap=JSON.stringify(st);const ids=st.beans.filter(b=>b.sample).map(b=>b.id);st.beans=st.beans.filter(b=>!b.sample);st.shots=st.shots.filter(s=>!ids.includes(s.beanId));save();close('setSheet');view.name='list';render();toast('Samples removed',()=>{st=JSON.parse(snap);save();render()})};
+$('exp').onclick=async()=>{const name=`bean-log-${today()}.json`;const blob=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bean Log backup'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()};
+$('impB').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.beans)||!Array.isArray(d.shots))throw 0;const snap=JSON.stringify(st);st={settings:st.settings,...d};save();close('setSheet');view.name='list';render();toast(`Imported ${d.beans.length} beans`,()=>{st=JSON.parse(snap);save();render()})}catch(err){toast('That file isn’t a Bean Log backup',false)}e.target.value=''};
+
+let tt;
+function toast(msg,undo){$('toastT').textContent=msg;$('toastU').style.display=undo?'':'none';$('toastU').onclick=()=>{undo&&undo();$('toast').classList.remove('show')};$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),undo?6000:2200)}
+
+$('ver').textContent='Bean Log v1 · data stored only on this device';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+}
+</script>
+</body>
+</html>
